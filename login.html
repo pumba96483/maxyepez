@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - TechStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="brand-title">TechStore</a>
+        <nav id="main-nav"></nav>
+    </header>
+
+    <div class="login-container">
+        <div class="login-card">
+            <h2>Iniciar Sesión</h2>
+            <p class="subtitle-form">Bienvenido de nuevo a TechStore</p>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="tu@email.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary">Ingresar</button>
+            </form>
+
+            <p class="link-text">
+                ¿No tienes cuenta? <a href="registro.html">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h4>TechStore</h4>
+                <p>Tu tienda de tecnología de confianza.</p>
+                <p>Lima, Perú</p>
+            </div>
+            <div class="footer-column">
+                <h4>Categorías</h4>
+                <a href="catalogo.html">Computación</a>
+                <a href="catalogo.html">Telefonía</a>
+                <a href="catalogo.html">Audio</a>
+                <a href="catalogo.html">Periféricos</a>
+            </div>
+            <div class="footer-column">
+                <h4>Atención al Cliente</h4>
+                <a href="#">Contacto</a>
+                <a href="#">Envíos</a>
+                <a href="#">Devoluciones</a>
+                <a href="#">Garantía</a>
+            </div>
+            <div class="footer-column">
+                <h4>Síguenos</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechStore - Todos los derechos reservados | Proyecto de Tesis UPN</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+            const usuario = usuarios.find(u => u.email === email && u.password === password);
+
+            if (usuario) {
+                localStorage.setItem('usuarioActual', JSON.stringify(usuario));
+                mostrarToast('¡Bienvenido!', `Hola de nuevo, ${usuario.nombre.split(' ')[0]}`, 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                mostrarToast('Credenciales incorrectas', 'Verifica tu email y contraseña', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

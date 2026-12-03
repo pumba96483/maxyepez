@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - TechStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="brand-title">TechStore</a>
+        <nav id="main-nav"></nav>
+    </header>
+
+    <div class="catalog-container">
+        <aside class="sidebar">
+            <div class="filter-group">
+                <h3>Categorías</h3>
+                <label><input type="checkbox" class="filter-category" value="Computación"> Computación & Laptops</label>
+                <label><input type="checkbox" class="filter-category" value="Telefonía"> Telefonía & Tablets</label>
+                <label><input type="checkbox" class="filter-category" value="Audio"> Audio & Sonido</label>
+                <label><input type="checkbox" class="filter-category" value="Periféricos"> Periféricos & Accesorios</label>
+                <label><input type="checkbox" class="filter-category" value="Smartwatch"> Smartwatch & Wearables</label>
+            </div>
+
+            <div class="filter-group">
+                <h3>Rango de Precio</h3>
+                <label><input type="radio" name="price" class="filter-price" value="0-500"> Menos de S/ 500</label>
+                <label><input type="radio" name="price" class="filter-price" value="500-1500"> S/ 500 - S/ 1500</label>
+                <label><input type="radio" name="price" class="filter-price" value="1500-3000"> S/ 1500 - S/ 3000</label>
+                <label><input type="radio" name="price" class="filter-price" value="3000-99999"> Más de S/ 3000</label>
+                <label><input type="radio" name="price" class="filter-price" value="all" checked> Todos</label>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="ai-banner">
+                <p>✨ <strong>IA Activa:</strong> El catálogo se está ordenando según tu probabilidad de compra basada en tus clics anteriores.</p>
+                <button>Configurar IA</button>
+            </div>
+
+            <div class="catalog-header">
+                <h2>Todos los productos</h2>
+                <select id="sort-select">
+                    <option value="recomendados">Recomendados por IA</option>
+                    <option value="precio-asc">Precio: Menor a Mayor</option>
+                    <option value="precio-desc">Precio: Mayor a Menor</option>
+                </select>
+            </div>
+
+            <div class="product-grid" id="catalog-grid"></div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h4>TechStore</h4>
+                <p>Tu tienda de tecnología de confianza.</p>
+                <p>Lima, Perú</p>
+            </div>
+            <div class="footer-column">
+                <h4>Categorías</h4>
+                <a href="catalogo.html">Computación</a>
+                <a href="catalogo.html">Telefonía</a>
+                <a href="catalogo.html">Audio</a>
+                <a href="catalogo.html">Periféricos</a>
+            </div>
+            <div class="footer-column">
+                <h4>Atención al Cliente</h4>
+                <a href="#">Contacto</a>
+                <a href="#">Envíos</a>
+                <a href="#">Devoluciones</a>
+                <a href="#">Garantía</a>
+            </div>
+            <div class="footer-column">
+                <h4>Síguenos</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechStore - Todos los derechos reservados | Proyecto de Tesis UPN</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let timeoutId;
+
+        function debounceRenderizarCatalogo() {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                renderizarCatalogo();
+            }, 200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarCatalogo();
+
+            document.querySelectorAll('.filter-category').forEach(cb => {
+                cb.addEventListener('change', debounceRenderizarCatalogo);
+            });
+            document.querySelectorAll('.filter-price').forEach(rb => {
+                rb.addEventListener('change', debounceRenderizarCatalogo);
+            });
+            document.getElementById('sort-select').addEventListener('change', debounceRenderizarCatalogo);
+        });
+
+        function renderizarCatalogo() {
+            const grid = document.getElementById('catalog-grid');
+            if (!grid) return;
+
+            const categoriasSeleccionadas = Array.from(document.querySelectorAll('.filter-category:checked')).map(cb => cb.value);
+            const rangoPrecio = document.querySelector('.filter-price:checked')?.value || 'all';
+            const orden = document.getElementById('sort-select').value;
+
+            let productosFiltrados = [...productos];
+
+            if (categoriasSeleccionadas.length > 0) {
+                productosFiltrados = productosFiltrados.filter(p => categoriasSeleccionadas.includes(p.categoria));
+            }
+
+            if (rangoPrecio !== 'all') {
+                const [min, max] = rangoPrecio.split('-').map(Number);
+                productosFiltrados = productosFiltrados.filter(p => p.precio >= min && p.precio <= max);
+            }
+
+            if (orden === 'precio-asc') {
+                productosFiltrados.sort((a, b) => a.precio - b.precio);
+            } else if (orden === 'precio-desc') {
+                productosFiltrados.sort((a, b) => b.precio - a.precio);
+            } else if (orden === 'recomendados') {
+                const recomendados = obtenerRecomendaciones();
+                productosFiltrados.sort((a, b) => {
+                    const aRec = recomendados.findIndex(r => r.id === a.id);
+                    const bRec = recomendados.findIndex(r => r.id === b.id);
+                    if (aRec !== -1 && bRec !== -1) return aRec - bRec;
+                    if (aRec !== -1) return -1;
+                    if (bRec !== -1) return 1;
+                    return 0;
+                });
+            }
+
+            grid.innerHTML = '';
+            if (productosFiltrados.length === 0) {
+                grid.innerHTML = '<p>No se encontraron productos con esos filtros.</p>';
+                return;
+            }
+
+            productosFiltrados.forEach(prod => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <img src="${prod.img}" alt="${prod.nombre}">
+                        <span class="category">${prod.categoria}</span>
+                        <h3>${prod.nombre}</h3>
+                        <p class="price">S/ ${prod.precio.toFixed(2)}</p>
+                        <button class="btn-primary" onclick="agregarAlCarrito(${prod.id})">Agregar</button>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - TechStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="brand-title">TechStore</a>
+        <nav id="main-nav"></nav>
+    </header>
+
+    <div class="login-container">
+        <div class="login-card">
+            <h2>Crear Cuenta</h2>
+            <p class="subtitle-form">Regístrate y empieza a disfrutar de beneficios exclusivos</p>
+
+            <form id="registro-form">
+                <div class="input-group">
+                    <label>Nombre completo</label>
+                    <input type="text" id="reg-nombre" placeholder="Ej: Juan Pérez" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="tu@email.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                </div>
+                <div class="privacy-notice">
+                    <input type="checkbox" id="acepto" required>
+                    <label for="acepto">Acepto la política de privacidad y el tratamiento de mis datos personales (Ley N.º 29733).</label>
+                </div>
+                <button type="submit" class="btn-primary">Registrarme</button>
+            </form>
+
+            <p class="link-text">
+                ¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a>
+            </p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h4>TechStore</h4>
+                <p>Tu tienda de tecnología de confianza.</p>
+                <p>Lima, Perú</p>
+            </div>
+            <div class="footer-column">
+                <h4>Categorías</h4>
+                <a href="catalogo.html">Computación</a>
+                <a href="catalogo.html">Telefonía</a>
+                <a href="catalogo.html">Audio</a>
+                <a href="catalogo.html">Periféricos</a>
+            </div>
+            <div class="footer-column">
+                <h4>Atención al Cliente</h4>
+                <a href="#">Contacto</a>
+                <a href="#">Envíos</a>
+                <a href="#">Devoluciones</a>
+                <a href="#">Garantía</a>
+            </div>
+            <div class="footer-column">
+                <h4>Síguenos</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechStore - Todos los derechos reservados | Proyecto de Tesis UPN</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('registro-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+
+            if (usuarios.find(u => u.email === email)) {
+                mostrarToast('Email ya registrado', 'Intenta iniciar sesión', 'error');
+                return;
+            }
+
+            usuarios.push({ nombre, email, password });
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+            mostrarToast('¡Registro exitoso!', `Bienvenido, ${nombre.split(' ')[0]}`, 'success');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

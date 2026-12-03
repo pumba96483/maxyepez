@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito de Compras - TechStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="brand-title">TechStore</a>
+        <nav id="main-nav"></nav>
+    </header>
+
+    <div class="cart-container">
+        <div class="cart-items" id="cart-items-container">
+            <h2>Mi Carrito</h2>
+        </div>
+
+        <div class="cart-summary">
+            <h3>Resumen de Compra</h3>
+            <div class="summary-line">
+                <span>Subtotal:</span>
+                <span id="subtotal">S/ 0.00</span>
+            </div>
+            <div class="summary-line">
+                <span>Envío:</span>
+                <span>¡Gratis!</span>
+            </div>
+            <div class="total-line">
+                <span>Total:</span>
+                <span id="total">S/ 0.00</span>
+            </div>
+
+            <button class="btn-primary" style="width: 100%;" onclick="procesarPago()">Proceder al pago</button>
+
+            <div class="ai-upsell" id="ai-upsell-container">
+                <h4>✨ Sugerencia inteligente</h4>
+                <p style="font-size: 12px; color: #555; margin-top:0;">Basado en tu carrito, te sugerimos:</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h4>TechStore</h4>
+                <p>Tu tienda de tecnología de confianza.</p>
+                <p>Lima, Perú</p>
+            </div>
+            <div class="footer-column">
+                <h4>Categorías</h4>
+                <a href="catalogo.html">Computación</a>
+                <a href="catalogo.html">Telefonía</a>
+                <a href="catalogo.html">Audio</a>
+                <a href="catalogo.html">Periféricos</a>
+            </div>
+            <div class="footer-column">
+                <h4>Atención al Cliente</h4>
+                <a href="#">Contacto</a>
+                <a href="#">Envíos</a>
+                <a href="#">Devoluciones</a>
+                <a href="#">Garantía</a>
+            </div>
+            <div class="footer-column">
+                <h4>Síguenos</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechStore - Todos los derechos reservados | Proyecto de Tesis UPN</p>
+        </div>
+    </footer>
+
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderizarCarrito();
+            renderizarSugerenciaIA();
+        });
+
+        function renderizarCarrito() {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const container = document.getElementById('cart-items-container');
+            const subtotalEl = document.getElementById('subtotal');
+            const totalEl = document.getElementById('total');
+
+            if (carrito.length === 0) {
+                container.innerHTML = '<h2>Mi Carrito</h2><p>Tu carrito está vacío.</p>';
+                subtotalEl.textContent = 'S/ 0.00';
+                totalEl.textContent = 'S/ 0.00';
+                return;
+            }
+
+            let html = '<h2>Mi Carrito</h2>';
+            let subtotal = 0;
+
+            carrito.forEach(item => {
+                subtotal += item.precio * item.cantidad;
+                html += `
+                    <div class="cart-item">
+                        <div class="item-info">
+                            <img src="${item.img}" alt="${item.nombre}">
+                            <div class="item-details">
+                                <h4>${item.nombre}</h4>
+                                <p>Categoría: ${item.categoria}</p>
+                                <button class="remove-btn" onclick="eliminarDelCarrito(${item.id})">Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="item-quantity">
+                            <input type="number" value="${item.cantidad}" min="1" onchange="cambiarCantidad(${item.id}, this.value)">
+                        </div>
+                        <div class="item-price">S/ ${(item.precio * item.cantidad).toFixed(2)}</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            subtotalEl.textContent = `S/ ${subtotal.toFixed(2)}`;
+            totalEl.textContent = `S/ ${subtotal.toFixed(2)}`;
+        }
+
+        function eliminarDelCarrito(id) {
+            let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            carrito = carrito.filter(item => item.id !== id);
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            renderizarCarrito();
+            actualizarContadorCarrito();
+            mostrarToast('Producto eliminado', 'Se quitó del carrito', 'info');
+        }
+
+        function cambiarCantidad(id, nuevaCantidad) {
+            let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const item = carrito.find(p => p.id === id);
+            if (item) {
+                item.cantidad = parseInt(nuevaCantidad);
+                localStorage.setItem('carrito', JSON.stringify(carrito));
+                renderizarCarrito();
+                actualizarContadorCarrito();
+            }
+        }
+
+        function renderizarSugerenciaIA() {
+            const carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+            const container = document.getElementById('ai-upsell-container');
+
+            if (carrito.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            const tieneLaptop = carrito.some(item => item.categoria === 'Computación');
+            const tieneMouse = carrito.some(item => item.nombre.includes('Mouse'));
+
+            if (tieneLaptop && !tieneMouse) {
+                container.innerHTML = `
+                    <h4>✨ Sugerencia inteligente</h4>
+                    <p style="font-size: 12px; color: #555; margin-top:0;">Notamos que llevas una Laptop. Quienes compran este equipo también llevan:</p>
+                    <div class="ai-product">
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=100&h=100&fit=crop" alt="Mouse">
+                            <div>
+                                <strong style="font-size: 12px; display: block;">Mouse Inalámbrico Pro</strong>
+                                <span style="font-size: 12px; color: #0056b3;">+ S/ 95.00</span>
+                            </div>
+                        </div>
+                        <button onclick="agregarAlCarrito(5)">Agregar</button>
+                    </div>
+                `;
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function procesarPago() {
+            mostrarToast('¡Gracias por tu compra!', 'Tu pedido ha sido procesado', 'success');
+            localStorage.removeItem('carrito');
+            setTimeout(() => {
+                renderizarCarrito();
+                actualizarContadorCarrito();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

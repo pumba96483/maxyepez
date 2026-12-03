@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - E-commerce</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="brand-title">TechStore</a>
+        <nav id="main-nav"></nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Innovación y tecnología de <span>alto rendimiento</span></h2>
+            <p>Descubre los mejores equipos para tu día a día.</p>
+            <a href="catalogo.html" class="btn-primary">Ver catálogo</a>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="section-title">
+            <h3>Recomendados para ti <span class="ai-badge">✨ IA Personalizada</span></h3>
+            <p class="subtitle">Basado en tu historial de búsqueda y preferencias</p>
+        </div>
+        <div class="product-grid" id="recommendations-grid"></div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-column">
+                <h4>TechStore</h4>
+                <p>Tu tienda de tecnología de confianza.</p>
+                <p>Lima, Perú</p>
+            </div>
+            <div class="footer-column">
+                <h4>Categorías</h4>
+                <a href="catalogo.html">Computación</a>
+                <a href="catalogo.html">Telefonía</a>
+                <a href="catalogo.html">Audio</a>
+                <a href="catalogo.html">Periféricos</a>
+            </div>
+            <div class="footer-column">
+                <h4>Atención al Cliente</h4>
+                <a href="#">Contacto</a>
+                <a href="#">Envíos</a>
+                <a href="#">Devoluciones</a>
+                <a href="#">Garantía</a>
+            </div>
+            <div class="footer-column">
+                <h4>Síguenos</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 TechStore - Todos los derechos reservados | Proyecto de Tesis UPN</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Flotante -->
+    <div class="chatbot-widget" id="chatbotWidget">
+        <div class="chatbot-bubble" id="chatbotBubble" onclick="abrirChat()">💬</div>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header" onclick="cerrarChat()">
+                <span>🤖 Asistente IA TechStore</span>
+                <span class="chatbot-close">✕</span>
+            </div>
+            <div class="chatbot-body" id="chatbotBody">
+                <p class="bot-msg">¡Hola! Soy tu asistente virtual. ¿En qué puedo ayudarte hoy?</p>
+            </div>
+            <div class="chatbot-input" id="chatbotInput">
+                <input type="text" id="chatInput" placeholder="Escribe tu mensaje...">
+                <button onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
